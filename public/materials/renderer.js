@@ -52,7 +52,7 @@ const backgroundFor=slot=>state.slotBackgrounds[slot];
 
  function loadImage(url){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('图片无法读取，请使用 PNG、JPG 或 WebP。'));i.src=url;});}
 
- async function fontsReady(){if(!window.BANNER_FONT_COVERAGE)throw Error('字体校验数据未载入');const loaded=await Promise.all(['zh','en','ja'].flatMap(l=>[document.fonts.load(`900 30px ${FONT[l]}`),document.fonts.load(`400 14px ${FONT[l]}`)]));if(loaded.some(faces=>!faces.length||faces.some(face=>face.status!=='loaded')))throw Error('规范字体尚未载入，已停止导出');}
+ async function fontsReady(){await document.fonts.load('700 10px BannerConfig').catch(()=>[]);if(!window.BANNER_FONT_COVERAGE)throw Error('字体校验数据未载入');const loaded=await Promise.all(['zh','en','ja'].flatMap(l=>[document.fonts.load(`900 30px ${FONT[l]}`),document.fonts.load(`400 14px ${FONT[l]}`)]));if(loaded.some(faces=>!faces.length||faces.some(face=>face.status!=='loaded')))throw Error('规范字体尚未载入，已停止导出');}
  function textWidth(ctx,text,spacing){return ctx.measureText(text).width;}
  const jaOpeningPunctuation=/^[「『【（〈《〔［｛]/,opticalInsetCache=new Map(),opticalLeftTolerance=.5;
  function pixelOpticalInset(ctx,line,size){
@@ -92,6 +92,21 @@ const backgroundFor=slot=>state.slotBackgrounds[slot];
   const {slot,s}=settings(key),[w,h]=s.canvas,activeSource=sourceFor(slot),a=adjustment(key,adjustments),factor=Math.min(w/activeSource.naturalWidth,h/activeSource.naturalHeight)*(a.zoom/100),iw=activeSource.naturalWidth*factor,ih=activeSource.naturalHeight*factor;
   return {w,h,iw,ih,ix:w-iw+a.x*w/100,iy:(h-ih)/2+a.y*h/100};
  }
+ // Web-configured UI is an auxiliary preview only, never part of the image.
+ // Figma 03: bottom guard y=101.5, single text line y=105.5, carousel y=128.
+ function drawWebConfigPreview(ctx,w,h,guard){
+  const top=h-guard;
+  ctx.save();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,66,70,.34)';ctx.fillRect(0,top,w,guard);
+  ctx.font='700 10px BannerConfig';ctx.fontKerning='normal';ctx.letterSpacing='0px';
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,255,255,.9)';
+  ctx.fillText('Modify Just Level Up!!',10,top+15.5);
+  ctx.fillStyle='#ffe8e3';
+  for(const [x,width,opacity] of [[-17,3,.58],[-11,10,1],[2,3,.58],[8,3,.58],[14,3,.58]]){
+   ctx.globalAlpha=opacity;ctx.beginPath();ctx.roundRect(w/2+x,h-11.5,width,3,1.5);ctx.fill();
+  }
+  ctx.restore();
+ }
  function paint(canvas,key,guides=false,previewScale=null){
   const {slot,lang,s,variant,type,titleBox}=settings(key), [w,h]=s.canvas, scale=previewScale??s.scale;
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -118,7 +133,7 @@ const backgroundFor=slot=>state.slotBackgrounds[slot];
   if(!hasVisual)issues.push('尚未上传主视觉，请上传图片后再下载');
   const coverageIssue=hasVisual?imageCoverageIssue({w,h,visualLeft,ix,iy,iw,ih}):null;if(coverageIssue)issues.push(coverageIssue);
   const logoError=drawLogo(ctx,slot);if(logoError)issues.push(logoError);
-  if(guides){ctx.save();ctx.lineWidth=.55;ctx.setLineDash([2,2]);ctx.strokeStyle='#74edff';ctx.strokeRect(...titleBox);if(variant.subtitleBox)ctx.strokeRect(...variant.subtitleBox);ctx.strokeStyle='#ffe28e';ctx.strokeRect(...(variant.visualBox||s.visualBox));ctx.strokeStyle='#ffffff88';ctx.strokeRect(s.margin,s.margin,w-s.margin*2,h-s.margin-(slot==='app'?s.bottomGuard:s.margin));ctx.restore();}
+  if(guides){ctx.save();ctx.lineWidth=.55;ctx.setLineDash([2,2]);ctx.strokeStyle='#74edff';ctx.strokeRect(...titleBox);if(variant.subtitleBox)ctx.strokeRect(...variant.subtitleBox);ctx.strokeStyle='#ffe28e';ctx.strokeRect(...(variant.visualBox||s.visualBox));ctx.strokeStyle='#ffffff88';const side=slot==='web'?12:s.margin;ctx.strokeRect(side,s.margin,w-side*2,h-s.margin-s.bottomGuard);ctx.restore();if(slot==='web')drawWebConfigPreview(ctx,w,h,s.bottomGuard);}
   const left=Math.max(0,ix),top=Math.max(0,iy),right=Math.min(w,ix+iw),bottom=Math.min(h,iy+ih),imageRect={x:left,y:top,width:Math.max(0,right-left),height:Math.max(0,bottom-top),canvasWidth:w,canvasHeight:h};
   return {issues,upscaled:hasVisual&&factor*s.scale>1.02,coverageIssue,imageRect};
  }
