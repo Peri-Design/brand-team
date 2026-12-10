@@ -5,7 +5,7 @@ const catalog=require('../public/asset-catalog'),{makeAssetZip}=require('../publ
 const {app,ready}=require('../server');
 const all=catalog.assets.flatMap(a=>catalog.files(a)),dist=path.resolve(__dirname,'../public');
 test('catalog exposes exactly the available originals, with compatible cross-brand filters',()=>{
- assert.equal(catalog.assets.length,6);assert.equal(all.length,27);assert.equal(new Set(all.map(f=>f.name)).size,27);
+ assert.equal(catalog.assets.length,9);assert.equal(all.length,39);assert.equal(new Set(all.map(f=>f.name)).size,39);
  for(const f of all)assert.ok(fs.existsSync(path.join(dist,f.url)),f.url);
  assert.equal(catalog.filter({brand:'拍我 AI',format:'svg'}).length,0);
  assert.equal(catalog.filter({type:'combo',format:'svg'}).length,0);
@@ -43,9 +43,9 @@ test('World is a separately searchable Logo with three paired SVG and transparen
 });
 test('vertical Logo has three complete original SVG/PNG pairs, searchable labels and download analytics',()=>{
  const matches=catalog.filter({brand:'PixVerse',type:'logo',query:'竖版'});
- assert.deepEqual(matches.map(item=>item.id),['pv-logo-vertical']);
+ assert.deepEqual(matches.map(item=>item.id),['pv-logo-vertical','pv-v7-vertical']);
  const vertical=matches[0];
- assert.deepEqual(catalog.filter({query:'vertical'}).map(item=>item.id),['pv-logo-vertical']);
+ assert.deepEqual(catalog.filter({query:'vertical'}).map(item=>item.id),['pv-logo-vertical','pv-v7-vertical']);
  assert.deepEqual(vertical.variants.map(variant=>variant.label),['彩色黑字','彩色浅字','反白']);
  assert.deepEqual(vertical.variants.map(variant=>Boolean(variant.dark)),[false,true,true]);
  const originals={
@@ -74,7 +74,7 @@ test('a full cross-brand ZIP preserves every original byte, filename and CRC',as
 z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
 assert z.testzip() is None
 print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))`],{input:bytes,maxBuffer:4*1024*1024}).toString());
- assert.equal(Object.keys(result).length,27);
+ assert.equal(Object.keys(result).length,39);
  for(const f of loaded)assert.equal(result[f.name],crypto.createHash('sha256').update(f.bytes).digest('hex'));
 });
 test('library scripts and all originals require membership, without requiring design approval',async()=>{
@@ -102,4 +102,41 @@ test('withdrawn vertical reverse-black files are excluded from downloads and una
   assert.equal((await request(app).head(url).set('Cookie',cookie)).status,404,url+' HEAD');
   assert.equal((await request(app).get(url.replace('/assets/','/%61ssets/')).set('Cookie',cookie).set('Range','bytes=0-3')).status,404,url+' encoded Range');
  }
+});
+
+test('V7 catalog includes all 12 untouched SVG/PNG originals, selectable variants and valid download analytics',()=>{
+ const items=catalog.filter({brand:'PixVerse',query:'V7'});
+ assert.deepEqual(items.map(a=>a.id),['pv-v7-horizontal','pv-v7-vertical','pv-v7-mark']);
+ assert.equal(catalog.updatedOn,'2026-12-10');
+ const originals={
+  "/assets/PixVerse-v7-horizontal-black.svg": "7625cd9c167084e0ec3b6c036fda66d993a1a272bc6fc6ab733166faf331f430",
+  "/assets/PixVerse-v7-horizontal-black.png": "9524d8f3ae7bead38ccee7ed0c5503ee6696fc05815f97b1d8c703f3d1bda901",
+  "/assets/PixVerse-v7-horizontal-white.svg": "58071c96fd41df8831616067ee7fb022652fd035910b704fa2fa0acfc1b3379a",
+  "/assets/PixVerse-v7-horizontal-white.png": "79a195ee8aaaa86eb593f6f4a207c608f90cf4429570f73f8dac0a36a7265e8d",
+  "/assets/PixVerse-v7-vertical-black.svg": "5892affca260edf65b2c50c9a4e0a13da954c9c45f22ab80720a1d8144fd4b95",
+  "/assets/PixVerse-v7-vertical-black.png": "d8baacd48f4c4cb27caead9cc0f76e3585ab40d8b4790f14f525e7f82dd39a98",
+  "/assets/PixVerse-v7-vertical-white.svg": "3df419cf52176106fc4595c49c96c4136c388971336574bf98047b9fba9ee760",
+  "/assets/PixVerse-v7-vertical-white.png": "31f054397435201e7f031529b77f6b6fe88f7987e6cc5d016c150e18e6bbc164",
+  "/assets/PixVerse-v7-mark-black.svg": "0387acd59b877f65e21662e77d4ac1d033ab0e9f1a3264695d4c8061a5d9bc84",
+  "/assets/PixVerse-v7-mark-black.png": "eef0d31292384fd8d97b079ddf9e6cbd19ffa1be19c5d6f7c26b5f927a15fd90",
+  "/assets/PixVerse-v7-mark-white.svg": "bd0fc8c0eb3adcc3d88fba5f6c25dd70571b08ab4eae7e2d557a36cd5fffd373",
+  "/assets/PixVerse-v7-mark-white.png": "a7a30ec7672d3deb67553ccb4a4c2e42652f55bc5b8e610e0888964a89f0d359"
+};
+ assert.equal(Object.keys(originals).length,12);
+ for(const item of items){
+  assert.deepEqual(item.variants.map(v=>Boolean(v.dark)),[false,true]);
+  assert.equal(catalog.files(item,undefined,['svg']).length,2);
+  assert.equal(catalog.files(item,[1],['png']).length,1);
+  for(const file of catalog.files(item)){
+   const bytes=fs.readFileSync(path.join(dist,file.url));
+   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),originals[file.url],file.url);
+   if(file.format==='png'){assert.equal(bytes.readUInt32BE(16),4096);assert.equal(bytes[25],6);}
+   else {assert.match(bytes.toString(),/<svg /);assert.doesNotMatch(bytes.toString(),/<image|<script|<foreignObject/);}
+   const event=require('../analytics').normalizeEvent({id:'v7-'+file.asset+'-'+file.format,kind:'logo_download',asset:file.asset,format:file.format});
+   assert.deepEqual(event.data,{asset:file.asset,format:file.format});
+  }
+ }
+ const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
+ for(const url of Object.keys(originals))assert.ok(html.includes(url.slice(1)),url+' fallback link');
+ assert.ok(Object.keys(originals).every(url=>/\.(svg|png)$/.test(url)));
 });

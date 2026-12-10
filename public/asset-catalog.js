@@ -17,6 +17,9 @@
       {label:'彩色浅字',en:'Color symbol · Light wordmark',file:'PixVerse-vertical-white',dark:true,exts:['svg','png']},
       {label:'反白',en:'White reversed',file:'PixVerse-vertical-reverse',dark:true,exts:['svg','png']}
     ]},
+    {id:'pv-v7-horizontal',brand:'PixVerse',type:'logo',title:'PixVerse V7 · 横版 Logo',en:'PixVerse V7 · Horizontal logo',variants:variants('PixVerse-v7-horizontal')},
+    {id:'pv-v7-vertical',brand:'PixVerse',type:'logo',title:'PixVerse V7 · 竖版 Logo',en:'PixVerse V7 · Vertical logo',layout:'vertical',variants:variants('PixVerse-v7-vertical')},
+    {id:'pv-v7-mark',brand:'PixVerse',type:'logo',title:'V7 独立标识',en:'V7 standalone mark',variants:variants('PixVerse-v7-mark')},
     {id:'pv-world',brand:'PixVerse',type:'logo',title:'PixVerse · World',en:'PixVerse · World',variants:pixverseVariants('PixVerse-world')},
     {id:'pv-icon',brand:'PixVerse',type:'icon',title:'品牌图标',en:'Brand icon',icon:true,variants:[
       {label:'白底图标',en:'Light icon',file:'PixVerse-icon-light',exts:['svg','png']},
@@ -39,7 +42,7 @@
       [a.brand,brandName(a.brand,true),a.title,a.en,...a.variants.flatMap(v=>[v.label,v.en,...v.exts])].join(' ').toLowerCase().includes(q));
   }
   // Date of the latest live asset catalog update.
-  const updatedOn='2026-11-27';
+  const updatedOn='2026-12-10';
   const api={assets,brands,brandName,files,filter,updatedOn};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.BrandAssetCatalog=api;
