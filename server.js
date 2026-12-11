@@ -405,9 +405,10 @@ app.post('/api/analytics/events', sameOrigin, express.json({limit:'32kb'}), asyn
   try {
     let event;try{event=require('./analytics').normalizeEvent(req.body);}catch{return res.status(400).json({error:'Invalid analytics event'});}
     const user=await currentUser(req),allowed=user&&(user.isAdmin||user.accessStatus==='active');
-    if(event.kind!=='logo_download'&&!allowed)return res.sendStatus(user?403:401);
-    if(event.kind==='logo_download'&&!user)return res.sendStatus(401);
-    const actor=event.kind==='logo_download'?'anonymous':user.openId;
+    const downloadOnly=['logo_download','project_pack_download'].includes(event.kind);
+    if(!downloadOnly&&!allowed)return res.sendStatus(user?403:401);
+    if(downloadOnly&&!user)return res.sendStatus(401);
+    const actor=downloadOnly?'anonymous':user.openId;
     const rateKey=user?.openId||crypto.createHash('sha256').update(req.ip||'anonymous').digest('hex');
     const now=Date.now();for(const [key,value] of analyticsLimits)if(now-value.start>60000)analyticsLimits.delete(key);
     let rate=analyticsLimits.get(rateKey);

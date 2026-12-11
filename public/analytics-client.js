@@ -34,13 +34,17 @@
   }
   function logoDownload(value){
     const url=new URL(value,location.href);if(url.origin!==location.origin)return;
-    const match=url.pathname.match(/^\/assets\/(PixVerse-(?:black|white|reverse|vertical-(?:black|white|reverse-black|reverse)|world-(?:black|white|reverse)|icon-light|icon-dark)|PixLab-(?:domestic|international)|AIsphere-(?:black|white)|Paiwo-(?:logo-black|logo-white|black|white|white-on-black))\.(svg|png)$/);
+    const match=url.pathname.match(/^\/assets\/(PixVerse-(?:black|white|reverse|vertical-(?:black|white|reverse-black|reverse)|world-(?:black|white|reverse)|v7-(?:(?:horizontal|vertical|mark)-(?:black|white)|20261211-(?:0[1-9]|1[01])-(?:light|dark))|icon-light|icon-dark)|PixLab-(?:domestic|international)|AIsphere-(?:black|white)|Paiwo-(?:logo-black|logo-white|black|white|white-on-black))\.(svg|png)$/);
     if(match)send({id:id(),kind:'logo_download',asset:match[1],format:match[2]});
+  }
+  function projectPackDownload(value){
+    const url=new URL(value,location.href);if(url.origin!==location.origin||url.pathname!=='/assets/project-packs/PixVerse_V7_2026-12-11.zip')return false;
+    send({id:id(),kind:'project_pack_download',asset:'PixVerse-v7-project',format:'zip'});return true;
   }
   function badgeUsed(){send({id:id(),kind:'badge_used'});}
   function badgeExport(format){if(['svg','png'].includes(format))send({id:id(),kind:'badge_exported',format});}
-  root.BrandAnalytics={begin,logoDownload,badgeUsed,badgeExport};
-  document.addEventListener('click',event=>{const link=event.target.closest('a[download]');if(link)logoDownload(link.href);});
+  root.BrandAnalytics={begin,logoDownload,projectPackDownload,badgeUsed,badgeExport};
+  document.addEventListener('click',event=>{const link=event.target.closest('a[download]');if(link&&!projectPackDownload(link.href))logoDownload(link.href);});
   document.addEventListener('pointerdown',active,{passive:true});document.addEventListener('keydown',active);document.addEventListener('visibilitychange',active);
   // Confirm session before first activity; subsequent events remain server-authorized.
   fetch('/api/auth/session').then(r=>r.json()).then(s=>{allowed=Boolean(s.authenticated&&(s.user?.isAdmin||s.user?.accessStatus==='active'));if(allowed)active();}).catch(()=>{});

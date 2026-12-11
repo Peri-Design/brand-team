@@ -80,3 +80,31 @@ test('角标统计端到端保留设计权限、管理员权限和请求重试�
  assert.equal((await request(app).get('/api/admin/analytics').set('Cookie',other)).status,403);
  const response=await request(app).get('/api/admin/analytics?days=7').set('Cookie',await cookie('stats-admin'));assert.equal(response.status,200);assert.deepEqual(response.body.badges,{users:2,exports:1,formats:{svg:0,png:1}});assert.doesNotMatch(JSON.stringify(response.body),/badge-author|badge-other|secret|fake/);
 });
+
+test('project package events accept known ZIP metadata and discard arbitrary user content',()=>{
+ assert.deepEqual(normalizeEvent(event('project_pack_download','package-123',{asset:'PixVerse-v7-project',format:'zip',copy:'private',image:'private',files:44})).data,{asset:'PixVerse-v7-project',format:'zip'});
+ for(const [asset,format]of [['unknown','zip'],['PixVerse-v7-project','png'],['PixVerse-v7-project',undefined]])assert.throws(()=>normalizeEvent(event('project_pack_download','package-bad',{asset,format})));
+});
+test('package clicks are independent of original-file counts, export counts and active users',()=>{
+ const now=new Date('2026-12-11T04:00:00Z');
+ const rows=[
+  {actor:'anonymous',kind:'project_pack_download',data:{asset:'PixVerse-v7-project',format:'zip'},createdAt:now},
+  {actor:'anonymous',kind:'project_pack_download',data:{asset:'PixVerse-v7-project',format:'zip'},createdAt:'2026-12-01T04:00:00Z'},
+  {actor:'anonymous',kind:'project_pack_download',data:{asset:'PixVerse-v7-project',format:'zip'},createdAt:'2026-12-12T04:00:00Z'},
+  {actor:'anonymous',kind:'logo_download',data:{asset:'PixVerse-v7-20261211-01-light',format:'svg'},createdAt:now}
+ ];
+ const a=aggregate(rows,[],now,7,now);assert.deepEqual(a.projectPacks,{clicks:1,byAsset:{'PixVerse-v7-project':1}});assert.equal(a.logoClicks,1);assert.equal(a.logos['PixVerse-v7-20261211-01-light'].svg,1);assert.equal(a.exports,0);assert.equal(a.activeUsers,0);assert.equal(a.activeToday,0);
+ assert.equal(aggregate(rows,[],now,30,now).projectPacks.clicks,2);
+});
+test('members need no design approval to report package downloads; retries are idempotent and admin data remains protected',async()=>{
+ const {store}=await ready,before=(await store.analyticsOverview(7)).projectPacks.clicks;
+ const payload=event('project_pack_download','package-click',{asset:'PixVerse-v7-project',format:'zip'});
+ assert.equal((await request(app).post('/api/analytics/events').send(payload)).status,401);
+ for(const status of ['none','pending','active','suspended']){
+  const id='package-metrics-'+status;await store.upsertUser({openId:id,name:'Package metrics QA'});await store.setUserAccess(id,status);const cookie='pv_session='+await store.createSession(id,60000),body={...payload,id:'package-click-'+status};
+  for(let i=0;i<2;i++)assert.equal((await request(app).post('/api/analytics/events').set('Cookie',cookie).send(body)).status,204);
+  assert.equal((await request(app).get('/api/admin/analytics').set('Cookie',cookie)).status,403);
+  assert.equal((await request(app).post('/api/analytics/events').set('Cookie',cookie).set('Origin','https://other.example').send({...body,id:'package-cross-origin'})).status,403);
+ }
+ assert.equal((await store.analyticsOverview(7)).projectPacks.clicks,before+4);
+});

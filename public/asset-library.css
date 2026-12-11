@@ -161,3 +161,10 @@
 .al-visual>img.is-vertical{width:auto;max-width:70%;height:calc(100% - 32px);max-height:128px}
 .al-version-art:has(>img.is-vertical){height:144px}
 .al-version-art img.is-vertical{width:auto;max-width:80%;height:120px;max-height:120px}
+
+/* Project resources stay together as one direct-download package. */
+#brand-asset-library .al-project-card h3{grid-column:1/-1;margin-top:4px}
+#brand-asset-library .al-card-info>.al-project-updated{margin-top:4px;font-size:11px;line-height:18px;color:#706579}
+#brand-asset-library .al-project-download{grid-column:1/-1;justify-self:start;gap:6px;min-height:44px;margin-top:6px;font-size:12px;color:var(--purple);font-weight:500}
+#brand-asset-library .al-project-download:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:4px}
+#brand-asset-library .al-project-download svg{width:14px;height:14px}

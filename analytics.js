@@ -4,12 +4,14 @@ const dayOf = value => new Date(new Date(value).getTime() + 8 * 3600000).toISOSt
 const TYPES = ['web', 'app', 'social'];
 const LANGS = ['en', 'zh', 'ja'];
 const ISSUES = ['missing_copy', 'missing_image', 'text_layout', 'low_resolution', 'other'];
-const EVENTS = ['active', 'export_started', 'export_checked', 'export_generated', 'export_cancelled', 'export_failed', 'export_returned', 'export_confirmed', 'logo_download', 'badge_used', 'badge_exported'];
+const EVENTS = ['active', 'export_started', 'export_checked', 'export_generated', 'export_cancelled', 'export_failed', 'export_returned', 'export_confirmed', 'logo_download', 'project_pack_download', 'badge_used', 'badge_exported'];
 const ASSETS = ['PixLab-domestic','PixLab-international','PixVerse-black','PixVerse-white','PixVerse-reverse','PixVerse-vertical-black','PixVerse-vertical-white','PixVerse-vertical-reverse-black','PixVerse-vertical-reverse','PixVerse-v7-20261211-01-light','PixVerse-v7-20261211-01-dark','PixVerse-v7-20261211-02-light','PixVerse-v7-20261211-02-dark','PixVerse-v7-20261211-03-light','PixVerse-v7-20261211-03-dark','PixVerse-v7-20261211-04-light','PixVerse-v7-20261211-04-dark','PixVerse-v7-20261211-05-light','PixVerse-v7-20261211-05-dark','PixVerse-v7-20261211-06-light','PixVerse-v7-20261211-06-dark','PixVerse-v7-20261211-07-light','PixVerse-v7-20261211-07-dark','PixVerse-v7-20261211-08-light','PixVerse-v7-20261211-08-dark','PixVerse-v7-20261211-09-light','PixVerse-v7-20261211-09-dark','PixVerse-v7-20261211-10-light','PixVerse-v7-20261211-10-dark','PixVerse-v7-20261211-11-light','PixVerse-v7-20261211-11-dark','PixVerse-v7-horizontal-black','PixVerse-v7-horizontal-white','PixVerse-v7-vertical-black','PixVerse-v7-vertical-white','PixVerse-v7-mark-black','PixVerse-v7-mark-white','PixVerse-world-black','PixVerse-world-white','PixVerse-world-reverse','PixVerse-icon-light','PixVerse-icon-dark','AIsphere-black','AIsphere-white','Paiwo-logo-black','Paiwo-logo-white','Paiwo-black','Paiwo-white','Paiwo-white-on-black'];
+const PROJECT_PACKS=['PixVerse-v7-project'];
 function normalizeEvent(body) {
   if (!body || !EVENTS.includes(body.kind) || typeof body.id !== 'string' || !/^[a-zA-Z0-9_-]{8,80}$/.test(body.id)) throw Error('Invalid event');
   const data = {};
   if(body.kind==='logo_download'){if(!ASSETS.includes(body.asset)||!['svg','png'].includes(body.format))throw Error('Invalid asset');if(body.asset.startsWith('PixLab-')&&body.format!=='png')throw Error('Invalid format');if(body.asset.startsWith('Paiwo-')&&!body.asset.startsWith('Paiwo-logo-')&&body.format!=='png')throw Error('Invalid format');data.asset=body.asset;data.format=body.format;}
+  if(body.kind==='project_pack_download'){if(!PROJECT_PACKS.includes(body.asset)||body.format!=='zip')throw Error('Invalid project package');data.asset=body.asset;data.format='zip';}
   if(body.kind==='badge_exported'){if(!['svg','png'].includes(body.format))throw Error('Invalid format');data.format=body.format;}
   if (['export_started', 'export_generated'].includes(body.kind)) {
     if (!Array.isArray(body.items) || !body.items.length || body.items.length > 500 || body.items.some(x => !x || !TYPES.includes(x.type) || !LANGS.includes(x.language))) throw Error('Invalid items');
@@ -36,6 +38,7 @@ function aggregate(events, projects, startedAt, days, now = new Date(), accounts
   result.badges={users:0,exports:0,formats:{svg:0,png:0}};
   result.newUsers=accounts.filter(u=>new Date(u.createdAt).getTime()>=start&&new Date(u.createdAt)<=now).length;
   result.logos=Object.fromEntries(ASSETS.map(x=>[x,{svg:0,png:0}]));result.logoClicks=0;
+  result.projectPacks={clicks:0,byAsset:Object.fromEntries(PROJECT_PACKS.map(asset=>[asset,0]))};
   result.inventory={files:0,trash:0,bytes:0,sizes:{small:0,medium:0,large:0},types:{web:0,app:0,social:0}};
   for(const p of projects){const inv=result.inventory;inv.bytes+=Number(p.sizeBytes||0);if(p.deletedAt){inv.trash++;continue;}inv.files++;
     inv.sizes[p.sizeBytes<5*1024*1024?'small':p.sizeBytes<20*1024*1024?'medium':'large']++;
@@ -43,13 +46,14 @@ function aggregate(events, projects, startedAt, days, now = new Date(), accounts
     else for(const key of payload.outputs||[]){const type=key.split(':')[0];if(TYPES.includes(type))inv.types[type]++;}
   }
   const history=new Map();
-  for(const e of events){if(e.kind==='logo_download'||new Date(e.createdAt)>now)continue;const date=dayOf(e.createdAt);if(!history.has(e.actor))history.set(e.actor,new Set());history.get(e.actor).add(date);}
+  for(const e of events){if(['logo_download','project_pack_download'].includes(e.kind)||new Date(e.createdAt)>now)continue;const date=dayOf(e.createdAt);if(!history.has(e.actor))history.set(e.actor,new Set());history.get(e.actor).add(date);}
   const activeWithin=n=>[...history.values()].filter(dates=>[...dates].some(date=>date>=dayOf(new Date(today+'T00:00:00+08:00').getTime()-(n-1)*DAY))).length;
   result.activeToday=activeWithin(1);result.active7=activeWithin(7);result.active30=activeWithin(30);
   for (const p of projects) {const d=byDay.get(dayOf(p.createdAt));if(d && new Date(p.createdAt)<=now){d.projects++;result.newProjects++;}}
   for (const e of events) {
     const d=byDay.get(dayOf(e.createdAt));if(!d || new Date(e.createdAt)>now)continue;
     if(e.kind==='logo_download'){result.logos[e.data.asset][e.data.format]++;result.logoClicks++;continue;}
+    if(e.kind==='project_pack_download'){if(Object.hasOwn(result.projectPacks.byAsset,e.data.asset)){result.projectPacks.clicks++;result.projectPacks.byAsset[e.data.asset]++;}continue;}
     users.add(e.actor);d.active.add(e.actor);
     if(e.kind==='badge_used'||e.kind==='badge_exported'){
       badgeUsers.add(e.actor);

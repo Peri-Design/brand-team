@@ -25,3 +25,19 @@ test('vertical Logo download tracking accepts all four SVG/PNG originals and ign
  assert.equal(events.filter(event=>event.format==='svg').length,4);
  assert.equal(events.filter(event=>event.format==='png').length,4);
 });
+
+test('all latest V7 SVG/PNG filenames are tracked while unknown V7 variants are ignored',async()=>{
+ const {root,events}=setup();
+ for(let i=1;i<=11;i++)for(const background of ['light','dark'])for(const format of ['svg','png']){
+  root.BrandAnalytics.logoDownload('/assets/PixVerse-v7-20261211-'+String(i).padStart(2,'0')+'-'+background+'.'+format);await settle();
+ }
+ for(const file of ['PixVerse-v7-20261211-12-light.svg','PixVerse-v7-20261211-00-dark.png','PixVerse-v7-20261211-01-other.svg','PixVerse-v7-20261211-01-light.zip'])root.BrandAnalytics.logoDownload('/assets/'+file);
+ await settle();assert.equal(events.length,44);assert.ok(events.every(e=>e.kind==='logo_download'));assert.equal(events.filter(e=>e.format==='svg').length,22);
+});
+test('one complete project ZIP click emits one package event and no 44-file inflation',async()=>{
+ const {events,listeners}=setup();
+ const click=href=>listeners.click({target:{closest:()=>({href})}});
+ for(const href of ['http://localhost/assets/common-fonts/Montserrat.zip','https://other.example/assets/project-packs/PixVerse_V7_2026-12-11.zip','http://localhost/assets/project-packs/unknown.zip'])click(href);
+ click('http://localhost/assets/project-packs/PixVerse_V7_2026-12-11.zip');await settle();
+ assert.equal(events.length,1);assert.deepEqual(events[0],{id:events[0].id,kind:'project_pack_download',asset:'PixVerse-v7-project',format:'zip'});
+});
