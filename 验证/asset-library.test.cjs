@@ -5,7 +5,7 @@ const catalog=require('../public/asset-catalog'),{makeAssetZip}=require('../publ
 const {app,ready}=require('../server');
 const all=catalog.assets.flatMap(a=>catalog.files(a)),dist=path.resolve(__dirname,'../public');
 test('catalog exposes exactly the available originals, with compatible cross-brand filters',()=>{
- assert.equal(catalog.assets.length,9);assert.equal(all.length,39);assert.equal(new Set(all.map(f=>f.name)).size,39);
+ assert.equal(catalog.assets.length,17);assert.equal(all.length,71);assert.equal(new Set(all.map(f=>f.name)).size,71);
  for(const f of all)assert.ok(fs.existsSync(path.join(dist,f.url)),f.url);
  assert.equal(catalog.filter({brand:'拍我 AI',format:'svg'}).length,0);
  assert.equal(catalog.filter({type:'combo',format:'svg'}).length,0);
@@ -43,9 +43,9 @@ test('World is a separately searchable Logo with three paired SVG and transparen
 });
 test('vertical Logo has three complete original SVG/PNG pairs, searchable labels and download analytics',()=>{
  const matches=catalog.filter({brand:'PixVerse',type:'logo',query:'竖版'});
- assert.deepEqual(matches.map(item=>item.id),['pv-logo-vertical','pv-v7-vertical']);
+ assert.deepEqual(matches.map(item=>item.id),['pv-logo-vertical','pv-v7-09','pv-v7-10','pv-v7-11']);
  const vertical=matches[0];
- assert.deepEqual(catalog.filter({query:'vertical'}).map(item=>item.id),['pv-logo-vertical','pv-v7-vertical']);
+ assert.deepEqual(catalog.filter({query:'vertical'}).map(item=>item.id),['pv-logo-vertical','pv-v7-09','pv-v7-10','pv-v7-11']);
  assert.deepEqual(vertical.variants.map(variant=>variant.label),['彩色黑字','彩色浅字','反白']);
  assert.deepEqual(vertical.variants.map(variant=>Boolean(variant.dark)),[false,true,true]);
  const originals={
@@ -74,7 +74,7 @@ test('a full cross-brand ZIP preserves every original byte, filename and CRC',as
 z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
 assert z.testzip() is None
 print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))`],{input:bytes,maxBuffer:4*1024*1024}).toString());
- assert.equal(Object.keys(result).length,39);
+ assert.equal(Object.keys(result).length,71);
  for(const f of loaded)assert.equal(result[f.name],crypto.createHash('sha256').update(f.bytes).digest('hex'));
 });
 test('library scripts and all originals require membership, without requiring design approval',async()=>{
@@ -104,26 +104,59 @@ test('withdrawn vertical reverse-black files are excluded from downloads and una
  }
 });
 
-test('V7 catalog includes all 12 untouched SVG/PNG originals, selectable variants and valid download analytics',()=>{
+test('latest V7 catalog contains 11 styles and 44 unchanged SVG/PNG files with matching backgrounds and analytics',()=>{
  const items=catalog.filter({brand:'PixVerse',query:'V7'});
- assert.deepEqual(items.map(a=>a.id),['pv-v7-horizontal','pv-v7-vertical','pv-v7-mark']);
- assert.equal(catalog.updatedOn,'2026-12-10');
+ assert.deepEqual(items.map(a=>a.id),Array.from({length:11},(_,i)=>'pv-v7-'+String(i+1).padStart(2,'0')));
+ assert.equal(catalog.updatedOn,'2026-12-11');
  const originals={
-  "/assets/PixVerse-v7-horizontal-black.svg": "7625cd9c167084e0ec3b6c036fda66d993a1a272bc6fc6ab733166faf331f430",
-  "/assets/PixVerse-v7-horizontal-black.png": "9524d8f3ae7bead38ccee7ed0c5503ee6696fc05815f97b1d8c703f3d1bda901",
-  "/assets/PixVerse-v7-horizontal-white.svg": "58071c96fd41df8831616067ee7fb022652fd035910b704fa2fa0acfc1b3379a",
-  "/assets/PixVerse-v7-horizontal-white.png": "79a195ee8aaaa86eb593f6f4a207c608f90cf4429570f73f8dac0a36a7265e8d",
-  "/assets/PixVerse-v7-vertical-black.svg": "5892affca260edf65b2c50c9a4e0a13da954c9c45f22ab80720a1d8144fd4b95",
-  "/assets/PixVerse-v7-vertical-black.png": "d8baacd48f4c4cb27caead9cc0f76e3585ab40d8b4790f14f525e7f82dd39a98",
-  "/assets/PixVerse-v7-vertical-white.svg": "3df419cf52176106fc4595c49c96c4136c388971336574bf98047b9fba9ee760",
-  "/assets/PixVerse-v7-vertical-white.png": "31f054397435201e7f031529b77f6b6fe88f7987e6cc5d016c150e18e6bbc164",
-  "/assets/PixVerse-v7-mark-black.svg": "0387acd59b877f65e21662e77d4ac1d033ab0e9f1a3264695d4c8061a5d9bc84",
-  "/assets/PixVerse-v7-mark-black.png": "eef0d31292384fd8d97b079ddf9e6cbd19ffa1be19c5d6f7c26b5f927a15fd90",
-  "/assets/PixVerse-v7-mark-white.svg": "bd0fc8c0eb3adcc3d88fba5f6c25dd70571b08ab4eae7e2d557a36cd5fffd373",
-  "/assets/PixVerse-v7-mark-white.png": "a7a30ec7672d3deb67553ccb4a4c2e42652f55bc5b8e610e0888964a89f0d359"
+  "/assets/PixVerse-v7-20261211-01-light.svg": "f062d53586652dba8fa77e639d51c8c88d721c6ac4743c673cc2ae692c22365e",
+  "/assets/PixVerse-v7-20261211-01-light.png": "4be1a6a33d68df60f30d26087bd1192b1b1c527feb5a9720863b509b70f2f298",
+  "/assets/PixVerse-v7-20261211-01-dark.svg": "05fa4b53111d00b603c9a7f223981091b4907405bfdbc419dd45f682ad9b6a65",
+  "/assets/PixVerse-v7-20261211-01-dark.png": "b03e849b1d12005b721e3665a2ffb432443e6935c9dd4bd65f56e7d503ba0c2f",
+  "/assets/PixVerse-v7-20261211-02-light.svg": "8ad670fe3b6037149d8793a7b4c349a08f9d10facf386bd24d539264c4eddc07",
+  "/assets/PixVerse-v7-20261211-02-light.png": "035c64de461d02091ebf3ef05ae4b6be45e1746095737cdc99420238a6fcc7ac",
+  "/assets/PixVerse-v7-20261211-02-dark.svg": "39582bf0b9316e0c200bf823dba95b866b0c58a029f77ecab265e1eb9ad71ec9",
+  "/assets/PixVerse-v7-20261211-02-dark.png": "0dd7ee1bc1fda7eee8a868ca8ed54976860f72bad8a24fbc73d3f46ffbdd11b8",
+  "/assets/PixVerse-v7-20261211-03-light.svg": "602452a61ce2a64b175ac095444e9690543bdf34389ac1203934b582ff283b01",
+  "/assets/PixVerse-v7-20261211-03-light.png": "56f509f716e6934c673da3b5178c43517b92cb9c268799939f4f4c2076bd1fe0",
+  "/assets/PixVerse-v7-20261211-03-dark.svg": "9294bd86446649acc701d26f0e6b8296bd30fbe683d38f9ff50ec34d79a7e96e",
+  "/assets/PixVerse-v7-20261211-03-dark.png": "11ef6ac14b200735418ee24f20a707ea4ce54bc73d5c845ef09ffa61c2d0a345",
+  "/assets/PixVerse-v7-20261211-04-light.svg": "90d9ec03d9bdfe17dd4fa9624d8c5a4babe9e6ab6f9d14cc3785c70c06449879",
+  "/assets/PixVerse-v7-20261211-04-light.png": "3101b392723f59c4d98d8be06c8a95ce6c0981fd32f40ca6ceb479474e86a17d",
+  "/assets/PixVerse-v7-20261211-04-dark.svg": "e746cd3aebf50a0bed46dce54aa5f80cc388adb3f478bb747d48c10cbe3cd44f",
+  "/assets/PixVerse-v7-20261211-04-dark.png": "a4a972f849740a9cc4ea8fe3fffd899bb9094545add3adafd2d2087db87b261e",
+  "/assets/PixVerse-v7-20261211-05-light.svg": "3ffe98451723df258ad59c19a410fdf7ebd156f14982fb1e165f464e6a046031",
+  "/assets/PixVerse-v7-20261211-05-light.png": "3424ac4dcab315547dd64989e3432ad8fd8ab72b87e4d382e744d6e44d795973",
+  "/assets/PixVerse-v7-20261211-05-dark.svg": "a356e5a61b184ba62ce664e0f40d66c46800eddeddd3c30d868ebc462205ba37",
+  "/assets/PixVerse-v7-20261211-05-dark.png": "7e45b33aabed3b18ce258f2f40f68154e8cd63a815cfbe30b1fc097cb4d4ad58",
+  "/assets/PixVerse-v7-20261211-06-light.svg": "2562d4dde601615975ea3174bf31a90b75cfeb938033a93378d8cbf6aae9748e",
+  "/assets/PixVerse-v7-20261211-06-light.png": "46cd891318fa5ca9014f331eefae42ab5de7447db225dc524ad7f14bb9f97d10",
+  "/assets/PixVerse-v7-20261211-06-dark.svg": "2c4da15d90e07307d2bcebb8a00b7bc1d6ccbff2685e01632ca107e95285938b",
+  "/assets/PixVerse-v7-20261211-06-dark.png": "14f5b9728e047862bfc837c5647e7a5277bee4c0142ac519ed0eae371873ad9b",
+  "/assets/PixVerse-v7-20261211-07-light.svg": "e5b332a14d23e52fc8a0f048e0fafb2ba532113fb4646b4e3523126a20f6dc6d",
+  "/assets/PixVerse-v7-20261211-07-light.png": "618176dfd684a5e38ce4b143e6a78c927ec3bec6e1c9d5fef8bf5967ea55f9e1",
+  "/assets/PixVerse-v7-20261211-07-dark.svg": "c9d4173590d1adb86ea59b777610440ca5a95b697b02b8350e8a5baeb9c24b76",
+  "/assets/PixVerse-v7-20261211-07-dark.png": "6f6c2cebf66e5ff1684eb08ebf6499bf924cf3ce1a99a39a000c423ed5801e92",
+  "/assets/PixVerse-v7-20261211-08-light.svg": "1b3da418f27d11d1870736156ae8888deb7c84805b46e33024489798894b1238",
+  "/assets/PixVerse-v7-20261211-08-light.png": "12cdbecfeaf64fc589f9d77cf14f5e5ff1f9af25831f6cc427878655178b25fe",
+  "/assets/PixVerse-v7-20261211-08-dark.svg": "604d77ba034525ab87058176cc3da8f9a69cdfdcd7f3ef72a227eca8bced654d",
+  "/assets/PixVerse-v7-20261211-08-dark.png": "feadb3ad17b99585291198f80e445eda7deca4f4929063dc8cf385452fd2283d",
+  "/assets/PixVerse-v7-20261211-09-light.svg": "c23ef1285962ff2e859f851bdfaff9f5fa12fbf43df0b63a10bcf7e5b8235d82",
+  "/assets/PixVerse-v7-20261211-09-light.png": "38743e306952732275aceb14861fe84fe9ae2480f16766e905bc1db62c38f1a1",
+  "/assets/PixVerse-v7-20261211-09-dark.svg": "eb16188deeea70ff2913c7bd5321dba2df939f8a80a1427f7070b25b43bebc95",
+  "/assets/PixVerse-v7-20261211-09-dark.png": "dda0fa2dca2041a8fcc37fa7fac4cc1fa31ee6b1397e56c12e8860bf4b985021",
+  "/assets/PixVerse-v7-20261211-10-light.svg": "668c989fb8e133e4b4baefaa08d037af935e2a757a0f058968827f2502ed393c",
+  "/assets/PixVerse-v7-20261211-10-light.png": "2b7d81f9dc01c413dfda94760cb1dc5ef3582a64f48baf408749845e479baa17",
+  "/assets/PixVerse-v7-20261211-10-dark.svg": "21b3b58c622bfc61d9b44d5a8ae38f557a6542fbdd5c21f8acfd4f7b235e2447",
+  "/assets/PixVerse-v7-20261211-10-dark.png": "e6fdacea7248a2dcc632c6ae3d9f23ebffcb3d6b946be0c147ad7954a0473e92",
+  "/assets/PixVerse-v7-20261211-11-light.svg": "8e42bd24c77796d7fbc752aba07c415c86a4daf3196e5a96e2114167d08f4a1e",
+  "/assets/PixVerse-v7-20261211-11-light.png": "03f7a4714a008d39d71f766f94ed3cd296a727418ca156e73e7a281e0d7f1f9f",
+  "/assets/PixVerse-v7-20261211-11-dark.svg": "5cb3285797f560a2a086cfd40642d6df95b889061e9033cd1f476fe3c11bd268",
+  "/assets/PixVerse-v7-20261211-11-dark.png": "882b78507f667e1c559da558f7c1bd78530ef7026db4908bef172daffb897b3b"
 };
- assert.equal(Object.keys(originals).length,12);
+ assert.equal(Object.keys(originals).length,44);
  for(const item of items){
+  assert.deepEqual(item.variants.map(v=>v.label),['适用浅色背景','适用深色背景']);
   assert.deepEqual(item.variants.map(v=>Boolean(v.dark)),[false,true]);
   assert.equal(catalog.files(item,undefined,['svg']).length,2);
   assert.equal(catalog.files(item,[1],['png']).length,1);
@@ -138,5 +171,15 @@ test('V7 catalog includes all 12 untouched SVG/PNG originals, selectable variant
  }
  const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
  for(const url of Object.keys(originals))assert.ok(html.includes(url.slice(1)),url+' fallback link');
- assert.ok(Object.keys(originals).every(url=>/\.(svg|png)$/.test(url)));
+});
+test('superseded V7 originals are removed from catalog, fallback and authenticated direct downloads',async()=>{
+ const {store}=await ready;await store.upsertUser({openId:'v7-retired-qa',name:'V7 retired QA'});
+ const cookie='pv_session='+await store.createSession('v7-retired-qa',60000),html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
+ const retired=["/assets/PixVerse-v7-horizontal-black.svg", "/assets/PixVerse-v7-horizontal-black.png", "/assets/PixVerse-v7-horizontal-white.svg", "/assets/PixVerse-v7-horizontal-white.png", "/assets/PixVerse-v7-vertical-black.svg", "/assets/PixVerse-v7-vertical-black.png", "/assets/PixVerse-v7-vertical-white.svg", "/assets/PixVerse-v7-vertical-white.png", "/assets/PixVerse-v7-mark-black.svg", "/assets/PixVerse-v7-mark-black.png", "/assets/PixVerse-v7-mark-white.svg", "/assets/PixVerse-v7-mark-white.png"];
+ for(const url of retired){
+  assert.ok(all.every(f=>f.url!==url));assert.equal(fs.existsSync(path.join(dist,url)),false);assert.ok(!html.includes(url.slice(1)));
+  assert.equal((await request(app).get(url).set('Cookie',cookie)).status,404,url);
+  assert.equal((await request(app).head(url).set('Cookie',cookie)).status,404,url+' HEAD');
+  assert.equal((await request(app).get(url.replace('/assets/','/%61ssets/')).set('Cookie',cookie).set('Range','bytes=0-3')).status,404,url+' encoded range');
+ }
 });

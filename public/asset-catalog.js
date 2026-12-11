@@ -17,9 +17,17 @@
       {label:'彩色浅字',en:'Color symbol · Light wordmark',file:'PixVerse-vertical-white',dark:true,exts:['svg','png']},
       {label:'反白',en:'White reversed',file:'PixVerse-vertical-reverse',dark:true,exts:['svg','png']}
     ]},
-    {id:'pv-v7-horizontal',brand:'PixVerse',type:'logo',title:'PixVerse V7 · 横版 Logo',en:'PixVerse V7 · Horizontal logo',variants:variants('PixVerse-v7-horizontal')},
-    {id:'pv-v7-vertical',brand:'PixVerse',type:'logo',title:'PixVerse V7 · 竖版 Logo',en:'PixVerse V7 · Vertical logo',layout:'vertical',variants:variants('PixVerse-v7-vertical')},
-    {id:'pv-v7-mark',brand:'PixVerse',type:'logo',title:'V7 独立标识',en:'V7 standalone mark',variants:variants('PixVerse-v7-mark')},
+    {"id":"pv-v7-01","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 字标＋实底角标","en":"V7 · Horizontal · Wordmark + solid badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-01-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-01-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-02","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 字标＋渐变角标","en":"V7 · Horizontal · Wordmark + gradient badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-02-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-02-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-03","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 字标＋线框角标","en":"V7 · Horizontal · Wordmark + outline badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-03-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-03-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-04","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 彩色图形＋渐变角标","en":"V7 · Horizontal · Color symbol + gradient badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-04-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-04-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-05","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 彩色图形＋线框角标","en":"V7 · Horizontal · Color symbol + outline badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-05-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-05-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-06","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 线性图形＋实底角标","en":"V7 · Horizontal · Outline symbol + solid badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-06-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-06-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-07","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 线性图形＋渐变角标","en":"V7 · Horizontal · Outline symbol + gradient badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-07-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-07-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-08","brand":"PixVerse","type":"logo","title":"V7 · 横版 · 线性图形＋线框角标","en":"V7 · Horizontal · Outline symbol + outline badge","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-08-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-08-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-09","brand":"PixVerse","type":"logo","title":"V7 · 竖版 · 单色","en":"V7 · Vertical · Monochrome","layout":"vertical","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-09-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-09-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-10","brand":"PixVerse","type":"logo","title":"V7 · 竖版 · 单色字标＋渐变 V7","en":"V7 · Vertical · Monochrome wordmark + gradient V7","layout":"vertical","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-10-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-10-dark","dark":true,"exts":["svg","png"]}]},
+    {"id":"pv-v7-11","brand":"PixVerse","type":"logo","title":"V7 · 竖版 · 全渐变","en":"V7 · Vertical · Full gradient","layout":"vertical","variants":[{"label":"适用浅色背景","en":"For light backgrounds","file":"PixVerse-v7-20261211-11-light","dark":false,"exts":["svg","png"]},{"label":"适用深色背景","en":"For dark backgrounds","file":"PixVerse-v7-20261211-11-dark","dark":true,"exts":["svg","png"]}]},
     {id:'pv-world',brand:'PixVerse',type:'logo',title:'PixVerse · World',en:'PixVerse · World',variants:pixverseVariants('PixVerse-world')},
     {id:'pv-icon',brand:'PixVerse',type:'icon',title:'品牌图标',en:'Brand icon',icon:true,variants:[
       {label:'白底图标',en:'Light icon',file:'PixVerse-icon-light',exts:['svg','png']},
@@ -42,7 +50,7 @@
       [a.brand,brandName(a.brand,true),a.title,a.en,...a.variants.flatMap(v=>[v.label,v.en,...v.exts])].join(' ').toLowerCase().includes(q));
   }
   // Date of the latest live asset catalog update.
-  const updatedOn='2026-12-10';
+  const updatedOn='2026-12-11';
   const api={assets,brands,brandName,files,filter,updatedOn};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.BrandAssetCatalog=api;
