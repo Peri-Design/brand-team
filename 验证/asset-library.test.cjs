@@ -5,7 +5,7 @@ const catalog=require('../public/asset-catalog'),{makeAssetZip}=require('../publ
 const {app,ready}=require('../server');
 const all=catalog.assets.flatMap(a=>catalog.files(a)),dist=path.resolve(__dirname,'../public');
 test('catalog exposes exactly the available originals, with compatible cross-brand filters',()=>{
- assert.equal(catalog.assets.length,7);assert.equal(all.length,75);assert.equal(new Set(all.map(f=>f.name)).size,75);
+ assert.equal(catalog.assets.length,8);assert.equal(all.length,81);assert.equal(new Set(all.map(f=>f.name)).size,81);
  for(const f of all)assert.ok(fs.existsSync(path.join(dist,f.url)),f.url);
  assert.equal(catalog.filter({brand:'拍我 AI',format:'svg'}).length,0);
  assert.equal(catalog.filter({type:'combo',format:'svg'}).length,0);
@@ -74,7 +74,7 @@ test('a full cross-brand ZIP preserves every original byte, filename and CRC',as
 z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
 assert z.testzip() is None
 print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))`],{input:bytes,maxBuffer:4*1024*1024}).toString());
- assert.equal(Object.keys(result).length,75);
+ assert.equal(Object.keys(result).length,81);
  for(const f of loaded)assert.equal(result[f.name],crypto.createHash('sha256').update(f.bytes).digest('hex'));
 });
 test('library scripts and all originals require membership, without requiring design approval',async()=>{
@@ -227,4 +227,26 @@ test('the dated V7 project ZIP now points to the updated 48-file package',async(
  const {store}=await ready;await store.upsertUser({openId:'v7-zip-refresh-qa',name:'V7 ZIP refresh QA'});const cookie='pv_session='+await store.createSession('v7-zip-refresh-qa',60000);
  assert.equal((await request(app).get(old).set('Cookie',cookie)).status,404);
  assert.equal((await request(app).head(old).set('Cookie',cookie)).status,404);
+});
+
+test('Originals has one searchable card, three SVG/PNG pairs and unchanged original bytes',async()=>{
+ const matches=catalog.filter({brand:'PixVerse',type:'logo',query:'Originals'});
+ assert.deepEqual(matches.map(a=>a.id),['pv-originals']);
+ assert.deepEqual(matches[0].variants.map(v=>v.label),['标准版','全黑版','全白版']);
+ assert.deepEqual(matches[0].variants.map(v=>v.dark),[false,false,true]);
+ const expected={"/assets/PixVerse-originals-standard.svg": "02359401c6782f23cc208c6d688a436323e95172771f46562bff46f53f9538dd", "/assets/PixVerse-originals-standard.png": "ec140bb8dd47b3aebe5996ae028a7cc19bc06d5d6df9312f475449c60e7a5f54", "/assets/PixVerse-originals-black.svg": "7c57a8e0f4abe0ae892e9ba69b10b3cbde63fd291a080cd5a183ad51eb286f29", "/assets/PixVerse-originals-black.png": "9bf9b0ca1bc0b992fdb738e14f6792719a35409adc83a46e0a94568187192807", "/assets/PixVerse-originals-white.svg": "205f5dc6836d76979c2ad048564603fd758e3639f680b38cb583da49ba6b2375", "/assets/PixVerse-originals-white.png": "369c159d7883993f1a22280442feec528dde64f587a20e0bf797599ca3a33adb"};
+ const items=catalog.files(matches[0]);assert.equal(items.length,6);
+ const {store}=await ready;await store.upsertUser({openId:'originals-qa',name:'Originals QA'});
+ const cookie='pv_session='+await store.createSession('originals-qa',60000);
+ for(const file of items){
+  const bytes=fs.readFileSync(path.join(dist,file.url));
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),expected[file.url]);
+  if(file.format==='png')assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[4096,1422,6]);
+  else {assert.match(bytes.toString(),/viewBox="0 0 733 255"/);assert.doesNotMatch(bytes.toString(),/<(?:script|image|foreignObject)\b/i);}
+  const event=require('../analytics').normalizeEvent({id:'originals-'+file.asset+'-'+file.format,kind:'logo_download',asset:file.asset,format:file.format});
+  assert.deepEqual(event.data,{asset:file.asset,format:file.format});
+  const response=await request(app).get(file.url).set('Cookie',cookie).buffer(true).parse((res,cb)=>{const chunks=[];res.on('data',b=>chunks.push(b));res.on('end',()=>cb(null,Buffer.concat(chunks)));});
+  assert.equal(response.status,200);assert.equal(crypto.createHash('sha256').update(response.body).digest('hex'),expected[file.url]);
+ }
+ assert.equal(catalog.files(matches[0],[2],['png'])[0].url,'/assets/PixVerse-originals-white.png');
 });

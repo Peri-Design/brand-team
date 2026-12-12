@@ -34,7 +34,7 @@
   }
   function logoDownload(value){
     const url=new URL(value,location.href);if(url.origin!==location.origin)return;
-    const match=url.pathname.match(/^\/assets\/(PixVerse-(?:black|white|reverse|vertical-(?:black|white|reverse-black|reverse)|world-(?:black|white|reverse)|v7-(?:(?:horizontal|vertical|mark)-(?:black|white)|20261212-badge-(?:gradient-white|white-gradient)|20261211-(?:0[1-9]|1[01])-(?:light|dark))|icon-light|icon-dark)|PixLab-(?:domestic|international)|AIsphere-(?:black|white)|Paiwo-(?:logo-black|logo-white|black|white|white-on-black))\.(svg|png)$/);
+    const match=url.pathname.match(/^\/assets\/(PixVerse-(?:originals-(?:standard|black|white)|black|white|reverse|vertical-(?:black|white|reverse-black|reverse)|world-(?:black|white|reverse)|v7-(?:(?:horizontal|vertical|mark)-(?:black|white)|20261212-badge-(?:gradient-white|white-gradient)|20261211-(?:0[1-9]|1[01])-(?:light|dark))|icon-light|icon-dark)|PixLab-(?:domestic|international)|AIsphere-(?:black|white)|Paiwo-(?:logo-black|logo-white|black|white|white-on-black))\.(svg|png)$/);
     if(match)send({id:id(),kind:'logo_download',asset:match[1],format:match[2]});
   }
   function projectPackDownload(value){
