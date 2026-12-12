@@ -5,7 +5,7 @@ const catalog=require('../public/asset-catalog'),{makeAssetZip}=require('../publ
 const {app,ready}=require('../server');
 const all=catalog.assets.flatMap(a=>catalog.files(a)),dist=path.resolve(__dirname,'../public');
 test('catalog exposes exactly the available originals, with compatible cross-brand filters',()=>{
- assert.equal(catalog.assets.length,7);assert.equal(all.length,71);assert.equal(new Set(all.map(f=>f.name)).size,71);
+ assert.equal(catalog.assets.length,7);assert.equal(all.length,75);assert.equal(new Set(all.map(f=>f.name)).size,75);
  for(const f of all)assert.ok(fs.existsSync(path.join(dist,f.url)),f.url);
  assert.equal(catalog.filter({brand:'拍我 AI',format:'svg'}).length,0);
  assert.equal(catalog.filter({type:'combo',format:'svg'}).length,0);
@@ -74,7 +74,7 @@ test('a full cross-brand ZIP preserves every original byte, filename and CRC',as
 z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
 assert z.testzip() is None
 print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))`],{input:bytes,maxBuffer:4*1024*1024}).toString());
- assert.equal(Object.keys(result).length,71);
+ assert.equal(Object.keys(result).length,75);
  for(const f of loaded)assert.equal(result[f.name],crypto.createHash('sha256').update(f.bytes).digest('hex'));
 });
 test('library scripts and all originals require membership, without requiring design approval',async()=>{
@@ -104,11 +104,11 @@ test('withdrawn vertical reverse-black files are excluded from downloads and una
  }
 });
 
-test('V7 is one project package while preserving all 44 latest originals and their download metadata',()=>{
+test('V7 is one project package while preserving all 48 latest originals and their download metadata',()=>{
  const items=catalog.filter({brand:'PixVerse',query:'V7'});
  assert.deepEqual(items.map(a=>a.id),['pv-v7-project']);
- assert.equal(items[0].type,'project');assert.equal(items[0].package.styles,11);assert.equal(items[0].package.count,44);assert.equal(items[0].package.updatedOn,'2026-12-11');
- assert.equal(catalog.updatedOn,'2026-12-11');
+ assert.equal(items[0].type,'project');assert.equal(items[0].package.styles,12);assert.equal(items[0].package.count,48);assert.equal(items[0].package.updatedOn,'2026-12-12');
+ assert.equal(catalog.updatedOn,'2026-12-12');
  const originals={
   "/assets/PixVerse-v7-20261211-01-light.svg": "f062d53586652dba8fa77e639d51c8c88d721c6ac4743c673cc2ae692c22365e",
   "/assets/PixVerse-v7-20261211-01-light.png": "4be1a6a33d68df60f30d26087bd1192b1b1c527feb5a9720863b509b70f2f298",
@@ -153,13 +153,17 @@ test('V7 is one project package while preserving all 44 latest originals and the
   "/assets/PixVerse-v7-20261211-11-light.svg": "8e42bd24c77796d7fbc752aba07c415c86a4daf3196e5a96e2114167d08f4a1e",
   "/assets/PixVerse-v7-20261211-11-light.png": "03f7a4714a008d39d71f766f94ed3cd296a727418ca156e73e7a281e0d7f1f9f",
   "/assets/PixVerse-v7-20261211-11-dark.svg": "5cb3285797f560a2a086cfd40642d6df95b889061e9033cd1f476fe3c11bd268",
-  "/assets/PixVerse-v7-20261211-11-dark.png": "882b78507f667e1c559da558f7c1bd78530ef7026db4908bef172daffb897b3b"
+  "/assets/PixVerse-v7-20261211-11-dark.png": "882b78507f667e1c559da558f7c1bd78530ef7026db4908bef172daffb897b3b",
+  "/assets/PixVerse-v7-20261212-badge-gradient-white.svg": "6274c17a7a1069250dc7ea9061f51dd99502d8f88ed9d70f18ec0501e574d59a",
+  "/assets/PixVerse-v7-20261212-badge-gradient-white.png": "b59d8516cc57b32637501156556cf9c69727d0a74c5c29a1c49a610320902d36",
+  "/assets/PixVerse-v7-20261212-badge-white-gradient.svg": "3c7b04c88b88328d8ccfbd573ea9ddffce6d2e029258cb4447e9b8cfae9e434e",
+  "/assets/PixVerse-v7-20261212-badge-white-gradient.png": "6e5caa265a6b92db2492cb17f902c7129cece662a0fd77708da0956d3fb5d9ce"
 };
- assert.equal(Object.keys(originals).length,44);
+ assert.equal(Object.keys(originals).length,48);
  for(const item of items){
-  assert.equal(item.variants.length,22);assert.ok(item.variants.every(v=>v.label.includes(v.dark?'适用深色背景':'适用浅色背景')));
-  assert.deepEqual(item.variants.map(v=>Boolean(v.dark)),Array.from({length:22},(_,i)=>Boolean(i%2)));
-  assert.equal(catalog.files(item,undefined,['svg']).length,22);
+  assert.equal(item.variants.length,24);assert.ok(item.variants.slice(0,22).every(v=>v.label.includes(v.dark?'适用深色背景':'适用浅色背景')));
+  assert.deepEqual(item.variants.slice(0,22).map(v=>Boolean(v.dark)),Array.from({length:22},(_,i)=>Boolean(i%2)));
+  assert.equal(catalog.files(item,undefined,['svg']).length,24);
   assert.equal(catalog.files(item,[1],['png']).length,1);
   for(const file of catalog.files(item)){
    const bytes=fs.readFileSync(path.join(dist,file.url));
@@ -176,15 +180,19 @@ test('V7 is one project package while preserving all 44 latest originals and the
  const zip=fs.readFileSync(path.join(dist,'assets',pack.package.file));
  const result=JSON.parse(execFileSync('python3',['-c',`import sys,io,zipfile,hashlib,json
 z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
-assert len(z.namelist())==44 and z.testzip() is None
+assert len(z.namelist())==48 and z.testzip() is None
 out={}
 for name in z.namelist():
  parts=name.split('/')
- assert len(parts)==3 and parts[0] in ['适用浅色背景','适用深色背景'] and parts[1] in ['SVG','PNG_4096px']
+ assert len(parts)==3 and parts[0] in ['适用浅色背景','适用深色背景','V7_独立角标_2026-12-12'] and parts[1] in ['SVG','PNG_4096px']
  ext='svg' if parts[1]=='SVG' else 'png'
  assert name.endswith('.'+ext)
- kind='light' if parts[0]=='适用浅色背景' else 'dark'
- key='/assets/PixVerse-v7-20261211-'+parts[2][:2]+'-'+kind+'.'+ext
+ if parts[0]=='V7_独立角标_2026-12-12':
+  stem={'V7_渐变底_白字':'gradient-white','V7_白底_渐变字':'white-gradient'}[parts[2].rsplit('.',1)[0]]
+  key='/assets/PixVerse-v7-20261212-badge-'+stem+'.'+ext
+ else:
+  kind='light' if parts[0]=='适用浅色背景' else 'dark'
+  key='/assets/PixVerse-v7-20261211-'+parts[2][:2]+'-'+kind+'.'+ext
  assert key not in out
  out[key]=hashlib.sha256(z.read(name)).hexdigest()
 print(json.dumps(out))`],{input:zip}).toString());
@@ -211,4 +219,12 @@ test('the project ZIP is a private direct download available without design appr
   const response=await request(app).get(url).set('Cookie',cookie);assert.equal(response.status,200);assert.match(response.headers['cache-control'],/private, no-store/);assert.match(response.headers['content-type'],/zip/);
   assert.equal((await request(app).get(url).set('Cookie',cookie).set('Range','bytes=0-3')).status,206);
  }
+});
+
+test('the dated V7 project ZIP now points to the updated 48-file package',async()=>{
+ const pack=catalog.assets.find(a=>a.id==='pv-v7-project');assert.equal(pack.package.file,'project-packs/PixVerse_V7_2026-12-12.zip');
+ const old='/assets/project-packs/PixVerse_V7_2026-12-11.zip';assert.equal(fs.existsSync(path.join(dist,old)),false);
+ const {store}=await ready;await store.upsertUser({openId:'v7-zip-refresh-qa',name:'V7 ZIP refresh QA'});const cookie='pv_session='+await store.createSession('v7-zip-refresh-qa',60000);
+ assert.equal((await request(app).get(old).set('Cookie',cookie)).status,404);
+ assert.equal((await request(app).head(old).set('Cookie',cookie)).status,404);
 });
