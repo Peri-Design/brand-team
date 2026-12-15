@@ -48,9 +48,9 @@ test('new standalone V7 badges have valid original-file click tracking',async()=
  root.BrandAnalytics.logoDownload('/assets/PixVerse-v7-20261212-badge-unknown.svg');await settle();assert.equal(events.length,4);assert.equal(events.filter(e=>e.format==='svg').length,2);assert.ok(events.every(e=>e.kind==='logo_download'));
 });
 
-test('Originals downloads track all six originals and exclude unknown or external files',async()=>{
+test('Originals downloads track all eight originals and exclude unknown or external files',async()=>{
  const {root,events}=setup();
- for(const kind of ['standard','black','white'])for(const format of ['svg','png'])root.BrandAnalytics.logoDownload('/assets/PixVerse-originals-'+kind+'.'+format);
+ for(const kind of ['standard','white-gradient','black','white'])for(const format of ['svg','png'])root.BrandAnalytics.logoDownload('/assets/PixVerse-originals-'+kind+'.'+format);
  for(const url of ['/assets/PixVerse-originals-unknown.svg','/assets/PixVerse-originals-white.zip','https://other.example/assets/PixVerse-originals-white.png'])root.BrandAnalytics.logoDownload(url);
- await settle();assert.equal(events.length,6);assert.equal(new Set(events.map(e=>e.id)).size,6);assert.equal(events.filter(e=>e.format==='png').length,3);assert.ok(events.every(e=>e.kind==='logo_download'));
+ await settle();assert.equal(events.length,8);assert.equal(new Set(events.map(e=>e.id)).size,8);assert.equal(events.filter(e=>e.format==='png').length,4);assert.ok(events.every(e=>e.kind==='logo_download'));
 });

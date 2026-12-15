@@ -1,3 +1,8 @@
+# 品牌工作台 v1.10.28 更新说明
+
+- PixVerse Originals 补充「白色 PixVerse＋渐变 ORIGINALS」版本，提供原始 SVG 与 4096px 透明 PNG
+- 延续一张卡片、弹窗选择版本和格式的下载方式；现共 4 个版本、8 个文件，素材更新日期为 2026-12-15
+
 # 品牌工作台 v1.10.27 更新说明
 
 - 新增 PixVerse Originals 标准版、全黑版、全白版，提供 SVG 与 4096px 透明 PNG，共 6 个原始文件
