@@ -5,7 +5,7 @@ const catalog=require('../public/asset-catalog'),{makeAssetZip}=require('../publ
 const {app,ready}=require('../server');
 const all=catalog.assets.flatMap(a=>catalog.files(a)),dist=path.resolve(__dirname,'../public');
 test('catalog exposes exactly the available originals, with compatible cross-brand filters',()=>{
- assert.equal(catalog.assets.length,8);assert.equal(all.length,83);assert.equal(new Set(all.map(f=>f.name)).size,83);
+ assert.equal(catalog.assets.length,8);assert.equal(all.length,89);assert.equal(new Set(all.map(f=>f.name)).size,89);
  for(const f of all)assert.ok(fs.existsSync(path.join(dist,f.url)),f.url);
  assert.equal(catalog.filter({brand:'拍我 AI',format:'svg'}).length,0);
  assert.equal(catalog.filter({type:'combo',format:'svg'}).length,0);
@@ -74,7 +74,7 @@ test('a full cross-brand ZIP preserves every original byte, filename and CRC',as
 z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
 assert z.testzip() is None
 print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))`],{input:bytes,maxBuffer:4*1024*1024}).toString());
- assert.equal(Object.keys(result).length,83);
+ assert.equal(Object.keys(result).length,89);
  for(const f of loaded)assert.equal(result[f.name],crypto.createHash('sha256').update(f.bytes).digest('hex'));
 });
 test('library scripts and all originals require membership, without requiring design approval',async()=>{
@@ -108,7 +108,7 @@ test('V7 is one project package while preserving all 48 latest originals and the
  const items=catalog.filter({brand:'PixVerse',query:'V7'});
  assert.deepEqual(items.map(a=>a.id),['pv-v7-project']);
  assert.equal(items[0].type,'project');assert.equal(items[0].package.styles,12);assert.equal(items[0].package.count,48);assert.equal(items[0].package.updatedOn,'2026-12-12');
- assert.equal(catalog.updatedOn,'2026-12-15');
+ assert.equal(catalog.updatedOn,'2026-12-16');
  const originals={
   "/assets/PixVerse-v7-20261211-01-light.svg": "f062d53586652dba8fa77e639d51c8c88d721c6ac4743c673cc2ae692c22365e",
   "/assets/PixVerse-v7-20261211-01-light.png": "4be1a6a33d68df60f30d26087bd1192b1b1c527feb5a9720863b509b70f2f298",
@@ -249,4 +249,21 @@ test('Originals has one searchable card, four SVG/PNG pairs and unchanged origin
   assert.equal(response.status,200);assert.equal(crypto.createHash('sha256').update(response.body).digest('hex'),expected[file.url]);
  }
  assert.equal(catalog.files(matches[0],[3],['png'])[0].url,'/assets/PixVerse-originals-white.png');
+});
+
+test('brand icon card combines its two existing icons with three unchanged standalone symbol variants',async()=>{
+ const items=catalog.filter({brand:'PixVerse',type:'icon',query:'彩色透明底'});assert.deepEqual(items.map(a=>a.id),['pv-icon']);
+ const item=items[0];assert.ok(!item.package);assert.deepEqual(item.variants.slice(2).map(v=>v.label),['彩色透明底','反黑（灰黑渐变）','反白（灰白渐变）']);assert.deepEqual(item.variants.slice(2).map(v=>v.dark),[false,false,true]);
+ assert.equal(catalog.assets.filter(a=>a.id==='pv-icon').length,1);assert.ok(!catalog.assets.some(a=>a.id==='pv-symbol'));assert.deepEqual(item.variants.slice(0,2).map(v=>v.file),['PixVerse-icon-light','PixVerse-icon-dark']);assert.equal(catalog.files(item).length,10);
+ const expected={"/assets/PixVerse-symbol-color.svg": "0edf42c08a33be270870384bd9f7702fab18376a8c7a8e134836ce53fb5d30a5", "/assets/PixVerse-symbol-color.png": "7a32b3d4cbcb5f77f2baaf048877790ae518b60cb93c3666bbe0727291184499", "/assets/PixVerse-symbol-reverse-black.svg": "627cea357774eaf508e4282fa10fd97c590f728b2a5f0889feff7994196e27ae", "/assets/PixVerse-symbol-reverse-black.png": "f750f62fc6f8cb09442224963d18ff21ebe482106a190d3a907265bce208a7b8", "/assets/PixVerse-symbol-reverse-white.svg": "c85c0d60db5c2d4cf5fc9542028eab28aa88a90a9c827f93b3c4189cc3942d6f", "/assets/PixVerse-symbol-reverse-white.png": "c2e0d93d00917cae57de9b57418087a5e432cc1ced91125460bba0acc31d0761"};const files=catalog.files(item,[2,3,4]);assert.equal(files.length,6);
+ const {store}=await ready;await store.upsertUser({openId:'symbol-qa',name:'Symbol QA'});const cookie='pv_session='+await store.createSession('symbol-qa',60000);
+ for(const file of files){
+  const bytes=fs.readFileSync(path.join(dist,file.url));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),expected[file.url]);
+  if(file.format==='png')assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20),bytes[25]],[5147,8192,6]);
+  else {assert.match(bytes.toString(),/viewBox="258\.75 -0\.0000004 262\.5 417\.8200931"/);assert.doesNotMatch(bytes.toString(),/<(?:script|image|text|foreignObject)\b/i);}
+  assert.deepEqual(require('../analytics').normalizeEvent({id:'symbol-'+file.asset+'-'+file.format,kind:'logo_download',asset:file.asset,format:file.format}).data,{asset:file.asset,format:file.format});
+  const response=await request(app).get(file.url).set('Cookie',cookie).buffer(true).parse((res,cb)=>{const chunks=[];res.on('data',b=>chunks.push(b));res.on('end',()=>cb(null,Buffer.concat(chunks)));});
+  assert.equal(response.status,200);assert.match(response.headers['cache-control'],/private, no-store/);assert.equal(crypto.createHash('sha256').update(response.body).digest('hex'),expected[file.url]);
+ }
+ assert.deepEqual(catalog.files(item,[4],['png']).map(f=>f.url),['/assets/PixVerse-symbol-reverse-white.png']);
 });

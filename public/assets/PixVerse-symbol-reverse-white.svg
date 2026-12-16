@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="258.75 -0.0000004 262.5 417.8200931">
+  <defs>
+    <linearGradient id="pv-icon-white-0" x1="361.624285" y1="216.204753" x2="206.59575" y2="633.954303" gradientTransform="translate(0 642.535422) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pv-icon-white-1" x1="448.891201" y1="556.519773" x2="237.870611" y2="391.475778" gradientTransform="translate(0 642.535422) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+    </linearGradient>
+  </defs>
+  <path d="M363.17042,414.996364l-104.42042-49.140246V96.964223c0-12.756967,5.579877-26.945193,14.623836-35.968417l24.144887-24.144887,105.561285,343.463125c7.426009,23.978939-17.175227,45.364999-39.88884,34.682351h-.020747v-.000032Z" fill="url(#pv-icon-white-0)"/>
+      <path d="M508.724252,146.768246L389.638517,15.755252c-18.482033-20.328171-50.218877-21.095663-69.655103-1.659443l-46.609594,46.899997c-8.898762,10.164089-13.980803,20.846745-13.980803,33.624452v268.891918l238.482638-143.085437c26.053242-15.6195,31.280495-51.173055,10.848597-73.658493Z" fill="url(#pv-icon-white-1)"/>
+</svg>

@@ -54,3 +54,9 @@ test('Originals downloads track all eight originals and exclude unknown or exter
  for(const url of ['/assets/PixVerse-originals-unknown.svg','/assets/PixVerse-originals-white.zip','https://other.example/assets/PixVerse-originals-white.png'])root.BrandAnalytics.logoDownload(url);
  await settle();assert.equal(events.length,8);assert.equal(new Set(events.map(e=>e.id)).size,8);assert.equal(events.filter(e=>e.format==='png').length,4);assert.ok(events.every(e=>e.kind==='logo_download'));
 });
+
+test('standalone symbol downloads record six known files and ignore unknown or outside URLs',async()=>{
+ const {root,events}=setup();for(const kind of ['color','reverse-black','reverse-white'])for(const format of ['svg','png'])root.BrandAnalytics.logoDownload('/assets/PixVerse-symbol-'+kind+'.'+format);
+ for(const url of ['/assets/PixVerse-symbol-unknown.svg','/assets/PixVerse-symbol-color.zip','https://other.example/assets/PixVerse-symbol-color.svg'])root.BrandAnalytics.logoDownload(url);
+ await settle();assert.equal(events.length,6);assert.equal(new Set(events.map(e=>e.id)).size,6);assert.equal(events.filter(e=>e.format==='png').length,3);assert.ok(events.every(e=>e.kind==='logo_download'));
+});
